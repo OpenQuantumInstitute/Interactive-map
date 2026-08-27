@@ -1,0 +1,2067 @@
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link
+  href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap"
+  rel="stylesheet"
+/>
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Roboto", sans-serif;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: #eef4f8;
+  }
+
+  #filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #ffffff;
+    border-bottom: 0.5px solid #d0dce6;
+  }
+  #filter-bar span {
+    font-size: 11px;
+    color: #5a7a90;
+    margin-right: 4px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .filter-btn {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: "Roboto", sans-serif;
+    background: #f0f5f9;
+    color: #5a7a90;
+  }
+  .filter-btn:hover {
+    background: #ddeaf4;
+    color: #185fa5;
+  }
+  .filter-btn.active {
+    color: #fff;
+    border-color: transparent;
+  }
+  .filter-btn.all.active {
+    background: #8E5DB7;
+  }
+
+  #map-wrap {
+    position: relative;
+    width: 100%;
+  }
+  #map-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .land-bg {
+    fill: #c8d9e6;
+    stroke: none;
+  }
+  .country-hit {
+    fill: transparent;
+    stroke: none;
+    cursor: pointer;
+  }
+  .country-hit.has-entries:hover ~ g .pin-outer,
+  .country-hit.has-entries:hover ~ g .pin-inner {
+    stroke: #0c447c;
+    fill: #0c447c;
+  }
+
+  .pin-outer {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2;
+    pointer-events: none;
+  }
+  .pin-inner {
+    fill: #185fa5;
+    pointer-events: none;
+  }
+  .pin-group {
+    cursor: pointer;
+  }
+  .pin-group:hover .pin-outer {
+    stroke: #0c447c;
+  }
+  .pin-group:hover .pin-inner {
+    fill: #0c447c;
+  }
+
+  .country-label {
+    font-size: 9px;
+    font-weight: 500;
+    fill: #185fa5;
+    font-family: "Roboto", sans-serif;
+    pointer-events: none;
+  }
+
+  #tip {
+    display: none;
+    position: absolute;
+    width: 220px;
+    pointer-events: none;
+    background: #ffffff;
+    border: 0.5px solid #c8d4de;
+    border-radius: 12px;
+    padding: 14px 16px;
+    z-index: 20;
+  }
+  #tip h3 {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1a2a38;
+    margin-bottom: 10px;
+  }
+  .tip-entry {
+    margin-bottom: 9px;
+    padding-bottom: 9px;
+    border-bottom: 0.5px solid #e4edf4;
+  }
+  .tip-entry:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .tip-entry-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .tip-entry-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: #1a2a38;
+  }
+  .tip-type-badge {
+    font-size: 9px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 10px;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .tip-pills {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .tip-pill {
+    border-radius: 2px;
+    padding: 1px 5px;
+    font-size: 9px;
+    font-weight: 500;
+    color: #fff;
+  }
+  .tip-entities {
+    font-size: 10px;
+    color: #5a7a90;
+    line-height: 1.5;
+  }
+  .pin-hit-area {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+  #legend-box {
+    position: absolute;
+    top: 22px;
+    left: 18px;
+    width: 225px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #d6e0e8;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 5px 18px rgba(24, 95, 165, 0.10);
+    z-index: 10;
+    display: none;
+  }
+
+  #legend-box.visible {
+    display: block;
+  }
+
+  #legend-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #163f69;
+    margin-bottom: 5px;
+  }
+
+  #legend-description {
+    font-size: 10px;
+    line-height: 1.45;
+    color: #657f93;
+    margin-bottom: 13px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2eaf0;
+  }
+
+  #legend-items {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .legend-dot {
+    width: 11px;
+    height: 11px;
+    min-width: 11px;
+    margin-top: 2px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+  }
+
+  .legend-item-text {
+    min-width: 0;
+  }
+
+  .legend-item-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: #1f405d;
+    line-height: 1.25;
+  }
+
+  .legend-item-description {
+    margin-top: 2px;
+    font-size: 9px;
+    color: #71889a;
+    line-height: 1.35;
+  }
+
+  .legend-empty {
+    font-size: 10px;
+    color: #71889a;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 760px) {
+    #legend-box {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: calc(100% - 24px);
+      margin: 12px;
+      box-shadow: none;
+    }
+  }
+
+</style>
+
+<div id="app">
+  <div id="filter-bar">
+    <span>Filter by</span>
+    <button class="filter-btn all active" data-type="all">All</button>
+  </div>
+  <div id="map-wrap">
+    <div id="legend-box" aria-live="polite">
+      <div id="legend-title"></div>
+      <div id="legend-description"></div>
+      <div id="legend-items"></div>
+    </div>
+
+    <svg id="map-svg" viewBox="0 0 960 500" xmlns="http://www.w3.org/2000/svg">
+      <g id="land-layer"></g>
+      <g id="hit-layer"></g>
+      <g id="pin-layer"></g>
+    </svg>
+    <div id="tip"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+  
+const ENTRY_TYPES = [
+  { id: "members", label: "OQI Community", color: "#185FA5" },
+  { id: "activities", label: "Activities", color: "#D85A30" },
+  { id: "reach", label: "Reach", color: "#1D9E75" },
+];
+
+const LEGEND_CONFIG = {
+  members: {
+    title: "OQI Community",
+    description: "Explore OQI's community around the world.",
+    labels: {
+      "AC member": {
+        label: "AC members",
+        description: "Members of the Advisory Committee.",
+      },
+      "Member": {
+        label: "Members",
+        description: "Official members of OQI.",
+      },
+      "Educational Consortium": {
+        label: "Educational Consortium",
+        description: "Institutions in the OQI Educational Consortium.",
+      },
+    },
+  },
+
+  activities: {
+    title: "Activities",
+    description: "Explore OQI-supported and OQI-inspired activities.",
+    labels: {
+      "Hackathon": {
+        label: "Hackathons",
+        description: "Quantum hackathons and related activities.",
+      },
+      "Quantum Diplomacy Game": {
+        label: "Quantum Diplomacy Games",
+        description: "Quantum Diplomacy Game sessions held with students, diplomats, academia, and industry.",
+      },
+    },
+  },
+
+  reach: {
+    title: "Reach",
+    description: "Explore the audiences and communities reached by OQI.",
+    labels: {
+      "Hackathon participants": {
+        label: "Hackathon participants",
+        description: "Students and mentors who participated in hackathons.",
+      },
+      "Pre-hackathons": {
+        label: "Pre-hackathons",
+        description: "QWorld certifications delivered before hackathons.",
+      },
+    },
+  },
+};
+
+// Each main filter uses one colour family.
+// Subtypes use different shades within that family.
+const FILTER_SHADE_PALETTES = {
+  members: [
+    "#082F49", // AC members - deep navy
+    "#2563EB", // Members - vivid blue
+    "#93C5FD", // Educational Consortium - light blue
+    "#CFE8FF",
+    "#EAF5FF",
+  ],
+  activities: [
+    "#8F2D1C", // darkest orange/red
+    "#D85A30",
+    "#E9845B",
+    "#F2AF91",
+    "#F8D5C5",
+  ],
+  reach: [
+    "#0F5C45", // darkest green
+    "#1D9E75",
+    "#55B995",
+    "#8ED1B8",
+    "#C5E8DA",
+  ],
+};
+
+// Fixed shade order for known subtypes.
+// Add future subtypes here when you want a specific shade.
+const SUBTYPE_SHADE_INDEX = {
+  members: {
+    "AC member": 0,
+    "Member": 1,
+    "Educational Consortium": 2,
+  },
+  activities: {
+    "Hackathon": 1,
+    "Quantum Diplomacy Game": 3,
+  },
+  reach: {
+    "Hackathon participants": 1,
+    "Pre-hackathons": 3,
+  },
+};
+
+function entrySubtype(entry) {
+  return (
+    entry.member_type ||
+    entry.activity_type ||
+    entry.reach_type ||
+    entry.entry_type
+  );
+}
+
+function entryColor(entry) {
+  const palette =
+    FILTER_SHADE_PALETTES[entry.entry_type] ||
+    FILTER_SHADE_PALETTES.members;
+
+  const subtype = entrySubtype(entry);
+  const configuredIndex =
+    SUBTYPE_SHADE_INDEX[entry.entry_type]?.[subtype];
+
+  if (configuredIndex !== undefined) {
+    return palette[configuredIndex % palette.length];
+  }
+
+  // Stable fallback for future subtypes.
+  const hash = [...String(subtype)].reduce(
+    (total, character) => total + character.charCodeAt(0),
+    0,
+  );
+
+  return palette[hash % palette.length];
+}
+
+const ENTRIES = [
+  {
+    id: "ac-at",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Austria"],
+  },
+  {
+    id: "ac-br",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Brazil"],
+  },
+  {
+    id: "ac-ca",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Canada"],
+  },
+  {
+    id: "ac-ch",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 6,
+    countries: ["Switzerland"],
+  },
+  {
+    id: "ac-cl",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Chile"],
+  },
+  {
+    id: "ac-de",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 2,
+    countries: ["Germany"],
+  },
+  {
+    id: "ac-dk",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Denmark"],
+  },
+  {
+    id: "ac-fr",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["France"],
+  },
+  {
+    id: "ac-gb",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["United Kingdom"],
+  },
+  {
+    id: "ac-gh",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Ghana"],
+  },
+  {
+    id: "ac-in",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 2,
+    countries: ["India"],
+  },
+  {
+    id: "ac-it",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 3,
+    countries: ["Italy"],
+  },
+  {
+    id: "ac-ke",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Kenya"],
+  },
+  {
+    id: "ac-ma",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Morocco"],
+  },
+  {
+    id: "ac-mx",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Mexico"],
+  },
+  {
+    id: "ac-nl",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 2,
+    countries: ["Netherlands"],
+  },
+  {
+    id: "ac-pk",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Pakistan"],
+  },
+  {
+    id: "ac-ro",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Romania"],
+  },
+  {
+    id: "ac-sk",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["Slovakia"],
+  },
+  {
+    id: "ac-us",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 6,
+    countries: ["United States"],
+  },
+  {
+    id: "ac-za",
+    title: "AC members",
+    entry_type: "members",
+    member_type: "AC member",
+    member_count: 1,
+    countries: ["South Africa"],
+  },
+  {
+    id: "member-algeria",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Algeria"],
+  },
+  {
+    id: "member-australia",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 4,
+    countries: ["Australia"],
+  },
+  {
+    id: "member-bahrain",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Bahrain"],
+  },
+  {
+    id: "member-belgium",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Belgium"],
+  },
+  {
+    id: "member-brazil",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 2,
+    countries: ["Brazil"],
+  },
+  {
+    id: "member-canada",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 10,
+    countries: ["Canada"],
+  },
+  {
+    id: "member-colombia",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 2,
+    countries: ["Colombia"],
+  },
+  {
+    id: "member-costa-rica",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 3,
+    countries: ["Costa Rica"],
+  },
+  {
+    id: "member-denmark",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 2,
+    countries: ["Denmark"],
+  },
+  {
+    id: "member-egypt",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 3,
+    countries: ["Egypt"],
+  },
+  {
+    id: "member-estonia",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Estonia"],
+  },
+  {
+    id: "member-finland",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 5,
+    countries: ["Finland"],
+  },
+  {
+    id: "member-france",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 7,
+    countries: ["France"],
+  },
+  {
+    id: "member-germany",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 3,
+    countries: ["Germany"],
+  },
+  {
+    id: "member-ghana",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Ghana"],
+  },
+  {
+    id: "member-india",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 2,
+    countries: ["India"],
+  },
+  {
+    id: "member-italy",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 7,
+    countries: ["Italy"],
+  },
+  {
+    id: "member-japan",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 3,
+    countries: ["Japan"],
+  },
+  {
+    id: "member-jordan",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Jordan"],
+  },
+  {
+    id: "member-kenya",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 3,
+    countries: ["Kenya"],
+  },
+  {
+    id: "member-latvia",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Latvia"],
+  },
+  {
+    id: "member-lebanon",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 3,
+    countries: ["Lebanon"],
+  },
+  {
+    id: "member-malaysia",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 6,
+    countries: ["Malaysia"],
+  },
+  {
+    id: "member-mexico",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 3,
+    countries: ["Mexico"],
+  },
+  {
+    id: "member-morocco",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Morocco"],
+  },
+  {
+    id: "member-netherlands",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 5,
+    countries: ["Netherlands"],
+  },
+  {
+    id: "member-norway",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Norway"],
+  },
+  {
+    id: "member-pakistan",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Pakistan"],
+  },
+  {
+    id: "member-palestine",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Palestine"],
+  },
+  {
+    id: "member-poland",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 2,
+    countries: ["Poland"],
+  },
+  {
+    id: "member-portugal",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 2,
+    countries: ["Portugal"],
+  },
+  {
+    id: "member-romania",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Romania"],
+  },
+  {
+    id: "member-rwanda",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Rwanda"],
+  },
+  {
+    id: "member-slovakia",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Slovakia"],
+  },
+  {
+    id: "member-south-africa",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 5,
+    countries: ["South Africa"],
+  },
+  {
+    id: "member-spain",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 4,
+    countries: ["Spain"],
+  },
+  {
+    id: "member-switzerland",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 32,
+    countries: ["Switzerland"],
+  },
+  {
+    id: "member-taiwan",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 4,
+    countries: ["Taiwan"],
+  },
+  {
+    id: "member-tunisia",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Tunisia"],
+  },
+  {
+    id: "member-turkey",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Turkey"],
+  },
+  {
+    id: "member-united-arab-emirates",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["United Arab Emirates"],
+  },
+  {
+    id: "member-united-kingdom",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 12,
+    countries: ["United Kingdom"],
+  },
+  {
+    id: "member-united-states",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 36,
+    countries: ["United States"],
+  },
+  {
+    id: "member-uruguay",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Uruguay"],
+  },
+  {
+    id: "member-vietnam",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 2,
+    countries: ["Vietnam"],
+  },
+  {
+    id: "member-zimbabwe",
+    title: "Members",
+    entry_type: "members",
+    member_type: "Member",
+    member_count: 1,
+    countries: ["Zimbabwe"],
+  },
+  {
+    id: "edu-consortium-algeria",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 2,
+    countries: ["Algeria"],
+  },
+  {
+    id: "edu-consortium-australia",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 5,
+    countries: ["Australia"],
+  },
+  {
+    id: "edu-consortium-belgium",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Belgium"],
+  },
+  {
+    id: "edu-consortium-canada",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 5,
+    countries: ["Canada"],
+  },
+  {
+    id: "edu-consortium-chile",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Chile"],
+  },
+  {
+    id: "edu-consortium-costa-rica",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 4,
+    countries: ["Costa Rica"],
+  },
+  {
+    id: "edu-consortium-egypt",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Egypt"],
+  },
+  {
+    id: "edu-consortium-finland",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 2,
+    countries: ["Finland"],
+  },
+  {
+    id: "edu-consortium-france",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 9,
+    countries: ["France"],
+  },
+  {
+    id: "edu-consortium-germany",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 5,
+    countries: ["Germany"],
+  },
+  {
+    id: "edu-consortium-ghana",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Ghana"],
+  },
+  {
+    id: "edu-consortium-greece",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 2,
+    countries: ["Greece"],
+  },
+  {
+    id: "edu-consortium-india",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 3,
+    countries: ["India"],
+  },
+  {
+    id: "edu-consortium-israel",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 3,
+    countries: ["Israel"],
+  },
+  {
+    id: "edu-consortium-italy",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 3,
+    countries: ["Italy"],
+  },
+  {
+    id: "edu-consortium-japan",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 2,
+    countries: ["Japan"],
+  },
+  {
+    id: "edu-consortium-kenya",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 2,
+    countries: ["Kenya"],
+  },
+  {
+    id: "edu-consortium-latvia",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Latvia"],
+  },
+  {
+    id: "edu-consortium-lebanon",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Lebanon"],
+  },
+  {
+    id: "edu-consortium-malaysia",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 3,
+    countries: ["Malaysia"],
+  },
+  {
+    id: "edu-consortium-mexico",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 7,
+    countries: ["Mexico"],
+  },
+  {
+    id: "edu-consortium-netherlands",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 2,
+    countries: ["Netherlands"],
+  },
+  {
+    id: "edu-consortium-pakistan",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 2,
+    countries: ["Pakistan"],
+  },
+  {
+    id: "edu-consortium-philippines",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 4,
+    countries: ["Philippines"],
+  },
+  {
+    id: "edu-consortium-poland",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Poland"],
+  },
+  {
+    id: "edu-consortium-rwanda",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Rwanda"],
+  },
+  {
+    id: "edu-consortium-senegal",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Senegal"],
+  },
+  {
+    id: "edu-consortium-singapore",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 2,
+    countries: ["Singapore"],
+  },
+  {
+    id: "edu-consortium-south-africa",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 4,
+    countries: ["South Africa"],
+  },
+  {
+    id: "edu-consortium-spain",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 3,
+    countries: ["Spain"],
+  },
+  {
+    id: "edu-consortium-switzerland",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 16,
+    countries: ["Switzerland"],
+  },
+  {
+    id: "edu-consortium-taiwan",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 4,
+    countries: ["Taiwan"],
+  },
+  {
+    id: "edu-consortium-tunisia",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 1,
+    countries: ["Tunisia"],
+  },
+  {
+    id: "edu-consortium-uganda",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 3,
+    countries: ["Uganda"],
+  },
+  {
+    id: "edu-consortium-united-arab-emirates",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 3,
+    countries: ["United Arab Emirates"],
+  },
+  {
+    id: "edu-consortium-united-kingdom",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 7,
+    countries: ["United Kingdom"],
+  },
+  {
+    id: "edu-consortium-united-states",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 26,
+    countries: ["United States"],
+  },
+  {
+    id: "edu-consortium-uruguay",
+    title: "Educational Consortium",
+    entry_type: "members",
+    member_type: "Educational Consortium",
+    member_count: 3,
+    countries: ["Uruguay"],
+  },
+  {
+    id: "qdg-switzerland-epfl",
+    title: "Quantum Science and Sustainability",
+    entry_type: "activities",
+    activity_type: "Quantum Diplomacy Game",
+    host: "EPFL",
+    date: "18 March 2026",
+    countries: ["Switzerland"],
+  },
+  {
+    id: "qdg-us-aps",
+    title: "QDG at APS Global Physics Summit",
+    entry_type: "activities",
+    activity_type: "Quantum Diplomacy Game",
+    host: "American Physical Society",
+    date: "17 March 2026",
+    countries: ["United States"],
+  },
+  {
+    id: "qdg-italy-swiss-embassy",
+    title: "Swiss Embassy of Italy QDG",
+    entry_type: "activities",
+    activity_type: "Quantum Diplomacy Game",
+    host: "Swiss Embassy of Italy",
+    date: "22 April 2026",
+    countries: ["Italy"],
+  },
+  {
+    id: "qdg-austria-vienna-summer-academy",
+    title: "Vienna Summer Academy QDG",
+    entry_type: "activities",
+    activity_type: "Quantum Diplomacy Game",
+    host: "Vienna Summer Academy",
+    date: "2 August 2026",
+    countries: ["Austria"],
+  },
+  {
+    id: "qdg-poland-perspektywy",
+    title: "Perspektywy Women in Tech Summit QDG",
+    entry_type: "activities",
+    activity_type: "Quantum Diplomacy Game",
+    host: "Perspektywy",
+    date: "9 and 11 June 2026",
+    countries: ["Poland"],
+  },
+  {
+    id: "qdg-costa-rica-ucr",
+    title: "University of Costa Rica Quantum Diplomacy Game",
+    entry_type: "activities",
+    activity_type: "Quantum Diplomacy Game",
+    host: "University of Costa Rica",
+    date: "2026",
+    countries: ["Costa Rica"],
+  },
+
+  {
+    id: "hackathon-1",
+    title: "Quantum Computing Hackathon",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Supported",
+    host: "NILOP (National Institute of Lasers and Optronics)",
+    date: "6–8 Feb 2026",
+    location: "National Center for Physics (NCP), Islamabad",
+    countries: ["Pakistan"],
+  },
+  {
+    id: "hackathon-2",
+    title: "Hackathon 2026: Cómputo Cuántico para los desafíos del agua",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Supported",
+    host: "University of Puebla; BUAP",
+    date: "29 June–1 July 2026",
+    location: "Centro Cultural Universitario, Puebla, México",
+    countries: ["Mexico"],
+  },
+  {
+    id: "hackathon-3",
+    title: "CERN Quantum Material",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Inspired but Co-organised",
+    host: "Open Quantum Institute",
+    date: "10–12 July 2026",
+    location: "IdeaSquare@CERN, Geneva, Switzerland",
+    countries: ["Switzerland"],
+  },
+  {
+    id: "hackathon-4",
+    title: "Primera Hackathon Cuántica de Costa Rica (Quantathon + QDG)",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Supported",
+    host: "Université Costa Rica",
+    date: "22–24 July 2026",
+    location: "University of Costa Rica, San José, Costa Rica",
+    countries: ["Costa Rica"],
+  },
+  {
+    id: "hackathon-5",
+    title: "QC4SG",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Supported",
+    host: "Vietnam Quantum Community (VNQuantum)",
+    date: "24–28 July 2026",
+    location: "Gia Lai Province",
+    countries: ["Vietnam"],
+  },
+  {
+    id: "hackathon-6",
+    title: "Quantum Innovation Hackathon for Sustainable Development",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Supported",
+    host: "Université of Nairobi",
+    date: "1–3 Sept 2026",
+    location: "University of Nairobi, Kenya",
+    countries: ["Kenya"],
+  },
+  {
+    id: "hackathon-7",
+    title: "NYUAD – The 14th Annual International Hackathon for Social Good",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Hackathon",
+    host: "NYUAD",
+    date: "3–6 Sept 2026",
+    location: "NYUAD",
+    countries: ["United Arab Emirates"],
+  },
+  {
+    id: "hackathon-8",
+    title: "Alexandria Quantum Hackathon",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Inspired",
+    host: "MolKet / BA",
+    date: "6–8 Sept 2026",
+    location: "Alexandrina, Egypt",
+    countries: ["Egypt"],
+  },
+  {
+    id: "hackathon-9",
+    title: "Quantum Impact Hackathon – Rabat 2026",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Supported",
+    host: "UM6P / UM5R",
+    date: "23–25 June / 20–22 Oct 2026",
+    location: "Faculty of Sciences, University Mohammed V in Rabat, Morocco",
+    countries: ["Morocco"],
+  },
+  {
+    id: "hackathon-10",
+    title: "Fourth Palestinian Quantum Computing and Artificial Intelligence Hackathon",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Inspired",
+    host: "Cooperative Society for Computing and Training",
+    date: "27–30 Oct 2026",
+    location: "Amman or Aqaba, Jordan",
+    countries: ["Palestine"],
+  },
+  {
+    id: "hackathon-11",
+    title: "Water and energy regional hackathon",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Supported",
+    host: "SESAME",
+    date: "5–7 Nov 2026",
+    location: "SESAME site, Allan, Jordan",
+    countries: ["Jordan"],
+  },
+  {
+    id: "hackathon-12",
+    title: "Hackathon",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Inspired",
+    host: "Demokritos",
+    date: "November 2026?",
+    location: "Greece",
+    countries: ["Greece"],
+  },
+  {
+    id: "hackathon-13",
+    title: "Regional Event",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Regional Event",
+    host: "CBPF",
+    date: "30 Nov–4 Dec 2026",
+    location: "Brazilian Center for Research in Physics – CBPF, Rio de Janeiro",
+    countries: ["Brazil"],
+  },
+  {
+    id: "hackathon-14",
+    title: "Hackathon / activity TBC",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Inspired TBC",
+    host: "",
+    date: "TBC",
+    location: "Armenia",
+    countries: ["Armenia"],
+    status: "TBC",
+  },
+  {
+    id: "hackathon-15",
+    title: "Hackathon / activity TBC",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "TBC",
+    host: "",
+    date: "TBC",
+    location: "Lebanon",
+    countries: ["Lebanon"],
+    status: "TBC",
+  },
+  {
+    id: "hackathon-16",
+    title: "Hackathon / activity TBC",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Inspired TBC",
+    host: "",
+    date: "TBC",
+    location: "Ghana",
+    countries: ["Ghana"],
+    status: "TBC",
+  },
+  {
+    id: "hackathon-17",
+    title: "Hackathon / activity TBC",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "Inspired TBC",
+    host: "",
+    date: "TBC",
+    location: "South Africa",
+    countries: ["South Africa"],
+    status: "TBC",
+  },
+  {
+    id: "hackathon-18",
+    title: "2nd ASEAN Quantum Summit",
+    entry_type: "activities",
+    activity_type: "Hackathon",
+    event_type: "TBC",
+    host: "",
+    date: "December 2026",
+    location: "Malaysia?",
+    countries: ["Malaysia"],
+    status: "TBC",
+  },
+
+  // REACH — Hackathon participants (students + mentors)
+  ...[
+    ["Lebanon", 27],
+    ["United Arab Emirates", 209],
+    ["Ghana", 64],
+    ["Switzerland", 200],
+    ["Thailand", 36],
+    ["Egypt", 65],
+    ["Pakistan", 112],
+    ["Mexico", 56],
+    ["Costa Rica", 40],
+    ["Vietnam", 98],
+    ["Kenya", 141],
+  ].map(([country, count], index) => ({
+    id: `reach-hackathon-participants-${index + 1}`,
+    title: "Hackathon participants",
+    entry_type: "reach",
+    reach_type: "Hackathon participants",
+    reach_count: count,
+    countries: [country],
+  })),
+
+  // REACH — Pre-hackathons (QWorld certifications delivered)
+  ...[
+    ["United Arab Emirates", 166],
+    ["Ghana", 48],
+    ["Thailand", 50],
+    ["Egypt", 49],
+    ["Uruguay", 157],
+    ["Pakistan", 28],
+    ["Mexico", 103],
+    ["Costa Rica", 80],
+    ["Vietnam", 155],
+  ].map(([country, count], index) => ({
+    id: `reach-pre-hackathons-${index + 1}`,
+    title: "Pre-hackathons",
+    entry_type: "reach",
+    reach_type: "Pre-hackathons",
+    reach_count: count,
+    countries: [country],
+  })),
+];
+
+const COUNTRY_META = {
+  "Algeria": { iso: "012" },
+  "Australia": { iso: "036" },
+  "Austria": { iso: "040" },
+  "Bahrain": { iso: "048" },
+  "Belgium": { iso: "056" },
+  "Brazil": { iso: "076" },
+  "Canada": { iso: "124" },
+  "Chile": { iso: "152" },
+  "Colombia": { iso: "170" },
+  "Costa Rica": { iso: "188" },
+  "Denmark": { iso: "208" },
+  "Egypt": { iso: "818" },
+  "Estonia": { iso: "233" },
+  "Finland": { iso: "246" },
+  "France": { iso: "250" },
+  "Germany": { iso: "276" },
+  "Ghana": { iso: "288" },
+  "India": { iso: "356" },
+  "Italy": { iso: "380" },
+  "Japan": { iso: "392" },
+  "Jordan": { iso: "400" },
+  "Kenya": { iso: "404" },
+  "Latvia": { iso: "428" },
+  "Lebanon": { iso: "422" },
+  "Malaysia": { iso: "458" },
+  "Mexico": { iso: "484" },
+  "Morocco": { iso: "504" },
+  "Netherlands": { iso: "528" },
+  "Norway": { iso: "578" },
+  "Pakistan": { iso: "586" },
+  "Palestine": { iso: "275" },
+  "Poland": { iso: "616" },
+  "Portugal": { iso: "620" },
+  "Romania": { iso: "642" },
+  "Rwanda": { iso: "646" },
+  "Slovakia": { iso: "703" },
+  "South Africa": { iso: "710" },
+  "Spain": { iso: "724" },
+  "Switzerland": { iso: "756" },
+  "Taiwan": { iso: "158" },
+  "Thailand": { iso: "764" },
+  "Tunisia": { iso: "788" },
+  "Turkey": { iso: "792" },
+  "United Arab Emirates": { iso: "784" },
+  "United Kingdom": { iso: "826" },
+  "United States": { iso: "840" },
+  "Uruguay": { iso: "858" },
+  "Vietnam": { iso: "704" },
+  "Zimbabwe": { iso: "716" },
+  "Greece": { iso: "300" },
+  "Israel": { iso: "376" },
+  "Philippines": { iso: "608" },
+  "Senegal": { iso: "686" },
+  "Singapore": { iso: "702" },
+  "Uganda": { iso: "800" },
+  "Armenia": { iso: "051" },
+};
+
+  const ISO_TO_NAME = Object.fromEntries(
+    Object.entries(COUNTRY_META).map(([n, m]) => [m.iso, n]),
+  );
+  const projection = d3.geoNaturalEarth1().scale(153).translate([480, 250]);
+  const pathGen = d3.geoPath().projection(projection);
+  const tip = document.getElementById("tip");
+  const mapWrap = document.getElementById("map-wrap");
+  const legendBox = document.getElementById("legend-box");
+  const legendTitle = document.getElementById("legend-title");
+  const legendDescription = document.getElementById("legend-description");
+  const legendItems = document.getElementById("legend-items");
+
+  let activeType = "all";
+  let allFeatures = [];
+  let pinGroups = {};
+
+  const typeById = Object.fromEntries(ENTRY_TYPES.map((t) => [t.id, t]));
+
+  function entriesByCountry(name) {
+    return ENTRIES.filter(
+      (e) =>
+        e.countries.includes(name) &&
+        (activeType === "all" || e.entry_type === activeType),
+    );
+  }
+
+  function countryHasEntries(name) {
+    return entriesByCountry(name).length > 0;
+  }
+
+
+  function updateLegend() {
+    if (activeType === "all") {
+      legendBox.classList.remove("visible");
+      legendItems.innerHTML = "";
+      return;
+    }
+
+    const config = LEGEND_CONFIG[activeType];
+    if (!config) {
+      legendBox.classList.remove("visible");
+      return;
+    }
+
+    legendTitle.textContent = config.title;
+    legendDescription.textContent = config.description;
+
+    const subtypeMap = new Map();
+
+    ENTRIES
+      .filter((entry) => entry.entry_type === activeType)
+      .forEach((entry) => {
+        const subtype = entrySubtype(entry);
+
+        if (!subtypeMap.has(subtype)) {
+          subtypeMap.set(subtype, {
+            subtype,
+            color: entryColor(entry),
+          });
+        }
+      });
+
+    const items = [...subtypeMap.values()];
+
+    if (!items.length) {
+      legendItems.innerHTML = `
+        <div class="legend-empty">
+          No ${config.title.toLowerCase()} data has been added yet.
+        </div>
+      `;
+    } else {
+      legendItems.innerHTML = items
+        .map(({ subtype, color }) => {
+          const details = config.labels[subtype] || {
+            label: subtype,
+            description: "",
+          };
+
+          return `
+            <div class="legend-item">
+              <span
+                class="legend-dot"
+                style="background:${color}"
+                aria-hidden="true"
+              ></span>
+
+              <div class="legend-item-text">
+                <div class="legend-item-label">${details.label}</div>
+                ${
+                  details.description
+                    ? `<div class="legend-item-description">${details.description}</div>`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    legendBox.classList.add("visible");
+  }
+
+function showTip(e, name) {
+  const entries = entriesByCountry(name);
+
+  if (!entries.length) return;
+
+  // All: only confirm that OQI has a presence in the country.
+  if (activeType === "all") {
+    tip.innerHTML = `
+      <h3>${name}</h3>
+      <div class="tip-entry">
+        <div class="tip-entry-header">
+          <span class="tip-entry-title">OQI presence</span>
+        </div>
+      </div>
+    `;
+
+    tip.style.display = "block";
+    moveTip(e);
+    return;
+  }
+
+  // Community: show each category once, with its count.
+  if (activeType === "members") {
+    tip.innerHTML =
+      `<h3>${name}</h3>` +
+      entries
+        .map((entry) => {
+          const label =
+            entry.member_count === 1
+              ? entry.member_type
+              : entry.member_type === "Member"
+                ? "Members"
+                : entry.member_type === "Educational Consortium"
+                  ? "Educational Consortium"
+                  : "AC members";
+
+          return `
+            <div class="tip-entry">
+              <div class="tip-entry-header">
+                <span class="tip-entry-title">
+                  ${entry.member_count} ${label}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+    tip.style.display = "block";
+    moveTip(e);
+    return;
+  }
+
+  // Reach: show the recorded total for each category.
+  if (activeType === "reach") {
+    tip.innerHTML =
+      `<h3>${name}</h3>` +
+      entries
+        .map(
+          (entry) => `
+            <div class="tip-entry">
+              <div class="tip-entry-header">
+                <span class="tip-entry-title">
+                  ${entry.reach_count} ${entry.reach_type}
+                </span>
+              </div>
+            </div>
+          `,
+        )
+        .join("");
+
+    tip.style.display = "block";
+    moveTip(e);
+    return;
+  }
+
+  // Activities: show only the type of presence,
+  // without repeating titles, badges, hosts, dates, or locations.
+  const grouped = new Map();
+
+  entries.forEach((entry) => {
+    const subtype = entrySubtype(entry);
+    grouped.set(subtype, (grouped.get(subtype) || 0) + 1);
+  });
+
+  tip.innerHTML =
+    `<h3>${name}</h3>` +
+    [...grouped.entries()]
+      .map(([subtype, count]) => {
+        let label = subtype;
+
+        if (count > 1) {
+          if (subtype === "Hackathon") {
+            label = "Hackathons";
+          } else if (!subtype.endsWith("s")) {
+            label = `${subtype}s`;
+          }
+        }
+
+        return `
+          <div class="tip-entry">
+            <div class="tip-entry-header">
+              <span class="tip-entry-title">
+                ${count > 1 ? `${count} ` : ""}${label}
+              </span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+  tip.style.display = "block";
+  moveTip(e);
+}
+
+  function moveTip(e) {
+    const r = mapWrap.getBoundingClientRect();
+    let x = e.clientX - r.left + 14,
+      y = e.clientY - r.top + 14;
+    if (x + 235 > r.width) x -= 250;
+    if (y + 280 > r.height) y -= 290;
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+  function hideTip() {
+    tip.style.display = "none";
+  }
+
+  // Compact cluster positions.
+  // The first three points form a triangle; additional points continue
+  // around the centre in a tight ring so every filter stays compact.
+  function clusterOffset(index, total) {
+    if (total <= 1) return { x: 0, y: 0 };
+
+    if (total === 2) {
+      return [
+        { x: -3.5, y: 0 },
+        { x: 3.5, y: 0 },
+      ][index];
+    }
+
+    if (total === 3) {
+      // Tight overlapping triangle for three visible categories.
+      return [
+        { x: 0, y: -2.8 },
+        { x: -2.8, y: 2 },
+        { x: 2.8, y: 2 },
+      ][index];
+    }
+
+    // Four or more subtypes: one compact circular cluster.
+    const radius = total <= 6 ? 5 : 6;
+    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+
+    return {
+      x: Math.cos(angle) * radius,
+      y: Math.sin(angle) * radius,
+    };
+  }
+
+  function updatePins() {
+    Object.entries(pinGroups).forEach(([name, els]) => {
+      const entries = entriesByCountry(name);
+
+      if (!entries.length) {
+        els.g.style("display", "none");
+        return;
+      }
+
+      els.g.style("display", "block");
+      els.g.selectAll("*").remove();
+
+      // All: show one OQI-purple presence circle per country.
+      if (activeType === "all") {
+        els.g.append("circle")
+          .attr("cx", els.cx)
+          .attr("cy", els.cy)
+          .attr("r", 12)
+          .attr("class", "pin-hit-area")
+          .on("mouseenter", (e) => showTip(e, name))
+          .on("mousemove", moveTip)
+          .on("mouseleave", hideTip);
+
+        els.g.append("circle")
+          .attr("cx", els.cx)
+          .attr("cy", els.cy)
+          .attr("r", 4)
+          .attr("fill", "#8E5DB7")
+          .attr("stroke", "#ffffff")
+          .attr("stroke-width", 0.8)
+          .attr("pointer-events", "none");
+
+        return;
+      }
+
+      // Specific filters: one compact circle per visible subtype.
+      const pins = [];
+      const seen = new Set();
+
+      entries.forEach((entry) => {
+        const subtype = entrySubtype(entry);
+
+        if (!seen.has(subtype)) {
+          seen.add(subtype);
+          pins.push({
+            entry,
+            subtype,
+            color: entryColor(entry),
+          });
+        }
+      });
+
+      // One shared hit area covers the full cluster.
+      els.g.append("circle")
+        .attr("cx", els.cx)
+        .attr("cy", els.cy)
+        .attr("r", pins.length <= 3 ? 13 : 15)
+        .attr("class", "pin-hit-area")
+        .on("mouseenter", (e) => showTip(e, name))
+        .on("mousemove", moveTip)
+        .on("mouseleave", hideTip);
+
+      pins.forEach((pin, index) => {
+        const offset = clusterOffset(index, pins.length);
+
+        els.g.append("circle")
+          .attr("cx", els.cx + offset.x)
+          .attr("cy", els.cy + offset.y)
+          .attr("r", 4)
+          .attr("fill", pin.color)
+          .attr("stroke", "#ffffff")
+          .attr("stroke-width", 0.6)
+          .attr("pointer-events", "none");
+      });
+    });
+  }
+
+  function buildFilterBar() {
+    const bar = document.getElementById("filter-bar");
+    ENTRY_TYPES.forEach((t) => {
+      const btn = document.createElement("button");
+      btn.className = "filter-btn";
+      btn.dataset.type = t.id;
+      btn.textContent = t.label;
+      btn.style.setProperty("--type-color", t.color);
+      bar.appendChild(btn);
+    });
+
+    bar.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeType = btn.dataset.type;
+        bar.querySelectorAll(".filter-btn").forEach((b) => {
+          b.classList.remove("active");
+          b.style.background = "";
+          b.style.color = "";
+        });
+        btn.classList.add("active");
+        if (activeType === "all") {
+          btn.style.background = "#8E5DB7";
+          btn.style.color = "#fff";
+        } else {
+          const et = typeById[activeType];
+          btn.style.background = et.color;
+          btn.style.color = "#fff";
+        }
+        hideTip();
+        updateLegend();
+        updatePins();
+      });
+    });
+
+    const allBtn = bar.querySelector(".filter-btn.all");
+    allBtn.style.background = "#185FA5";
+    allBtn.style.color = "#fff";
+  }
+
+  async function init() {
+    const topo =
+      await import("https://cdn.jsdelivr.net/npm/topojson-client@3/+esm");
+    const world = await fetch(
+      "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json",
+    ).then((r) => r.json());
+    allFeatures = topo.feature(world, world.objects.countries).features;
+
+    const land = topo.merge(world, world.objects.countries.geometries);
+    d3.select("#land-layer")
+      .append("path")
+      .datum(land)
+      .attr("d", pathGen)
+      .attr("class", "land-bg");
+
+    const hitG = d3.select("#hit-layer");
+    const pinG = d3.select("#pin-layer");
+
+    allFeatures.forEach((f) => {
+      const name = ISO_TO_NAME[String(f.id)];
+      if (!name) return;
+      hitG
+        .append("path")
+        .attr("d", pathGen(f))
+        .attr("class", "country-hit has-entries")
+        .on("mouseenter", (e) => {
+          if (countryHasEntries(name)) showTip(e, name);
+        })
+        .on("mousemove", (e) => {
+          if (countryHasEntries(name)) moveTip(e);
+        })
+        .on("mouseleave", hideTip);
+    });
+
+    Object.entries(COUNTRY_META).forEach(([name, meta]) => {
+      const feat = allFeatures.find((f) => String(f.id) === meta.iso);
+      if (!feat) return;
+      const [cx, cy] = pathGen.centroid(feat);
+      if (isNaN(cx)) return;
+
+const g = pinG
+  .append("g")
+  .attr("class", "pin-group");
+
+      pinGroups[name] = { g, cx, cy };
+    });
+
+    buildFilterBar();
+    updateLegend();
+    updatePins();
+  }
+  init();
+</script>

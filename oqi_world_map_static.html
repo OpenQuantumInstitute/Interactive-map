@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OQI — Quantum for SDGs: Global Initiatives Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #e0eaf3;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 28px 20px 40px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .poster {
+      width: 1200px;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #cdd9e5;
+    }
+
+    /* ── Header ───────────────────────────────── */
+    .poster-header {
+      background: #185fa5;
+      padding: 16px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .header-left h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+    .header-left p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.58);
+      margin-top: 3px;
+    }
+    .header-badges {
+      display: flex;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .hbadge {
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(255,255,255,0.16);
+      border-radius: 6px;
+      padding: 4px 11px;
+      white-space: nowrap;
+    }
+
+    /* ── Body ─────────────────────────────────── */
+    .poster-body {
+      display: flex;
+      height: 560px;
+    }
+
+    /* Map side */
+    .map-area {
+      flex: 1;
+      background: #d4e6f2;
+      overflow: hidden;
+    }
+    #map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Panel side */
+    .panel {
+      width: 390px;
+      border-left: 1px solid #dde8f2;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+    .panel-hdr {
+      padding: 11px 16px;
+      border-bottom: 1px solid #edf3f8;
+      flex-shrink: 0;
+    }
+    .panel-hdr h2 {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #90aabf;
+    }
+    .panel-hdr p {
+      font-size: 10px;
+      color: #8aa5bc;
+      margin-top: 2px;
+    }
+    .entries-list {
+      flex: 1;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    /* Entry card */
+    .ecard {
+      border: 1px solid #e2ecf4;
+      border-left-width: 3px;
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .ecard-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+    .enum {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .einfo { flex: 1; min-width: 0; }
+    .etitle {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #19293a;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .emeta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .type-chip {
+      font-size: 8.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 10px;
+      color: #fff;
+    }
+    .sdg-chip {
+      font-size: 8.5px;
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 3px;
+      color: #fff;
+    }
+    .eentities {
+      font-size: 9.5px;
+      color: #5a7a90;
+      line-height: 1.4;
+      margin-bottom: 5px;
+    }
+    .ecountries {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .ctag {
+      font-size: 8.5px;
+      color: #6680a0;
+      background: #eef4f9;
+      border-radius: 3px;
+      padding: 1.5px 5px;
+      font-weight: 500;
+    }
+
+    /* ── Legend footer ────────────────────────── */
+    .poster-footer {
+      border-top: 1px solid #dde8f2;
+      background: #f5f9fd;
+      padding: 9px 22px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .leg-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .leg-label {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #90aabf;
+    }
+    .leg-items {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9.5px;
+      color: #4a6478;
+    }
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .leg-sep {
+      width: 1px;
+      height: 18px;
+      background: #d4e0ea;
+    }
+    .leg-note {
+      font-size: 9px;
+      color: #9ab5c8;
+      margin-left: auto;
+    }
+
+    /* ── SVG map ──────────────────────────────── */
+    .ocean-bg   { fill: #d4e6f2; }
+    .land-all   { fill: #bfcdd8; stroke: #afc0cc; stroke-width: 0.3; }
+    .land-active { stroke: #fff; stroke-width: 0.8; }
+  </style>
+</head>
+<body>
+
+<div class="poster">
+
+  <!-- Header -->
+  <div class="poster-header">
+    <div class="header-left">
+      <h1>OQI — Quantum for SDGs: Global Initiatives Map</h1>
+      <p>Use cases, educational activities and projects from the OQI initiative</p>
+    </div>
+    <div class="header-badges">
+      <span class="hbadge">6 Initiatives</span>
+      <span class="hbadge">13 Countries</span>
+    </div>
+  </div>
+
+  <!-- Body: map + panel -->
+  <div class="poster-body">
+
+    <div class="map-area">
+      <svg id="map-svg" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <rect width="960" height="500" class="ocean-bg"/>
+        <g id="land-layer"></g>
+        <g id="active-layer"></g>
+        <g id="badge-layer"></g>
+      </svg>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Initiatives</h2>
+        <p>Numbered pins on the map correspond to the IDs below</p>
+      </div>
+      <div class="entries-list" id="entries-list"></div>
+    </div>
+
+  </div>
+
+  <!-- Footer legend -->
+  <div class="poster-footer">
+    <div class="leg-section">
+      <span class="leg-label">Type</span>
+      <div class="leg-items" id="type-legend"></div>
+    </div>
+    <div class="leg-sep"></div>
+    <div class="leg-section">
+      <span class="leg-label">SDGs</span>
+      <div class="leg-items" id="sdg-legend"></div>
+    </div>
+    <span class="leg-note">Highlighted countries participate in one or more initiatives. Where multiple entries share a country, all relevant IDs are shown.</span>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+  const ENTRY_TYPES = [
+    { id: "use-case",    label: "Use Case",             color: "#185FA5", mapFill: "#7fb3d6" },
+    { id: "educational", label: "Educational activity", color: "#1D9E75", mapFill: "#6cbfa6" },
+    { id: "project",     label: "Project",              color: "#D85A30", mapFill: "#e09070" },
+  ];
+
+  const ENTRIES = [
+    {
+      id: "e1", num: 1,
+      title: "Water Leak Detection",
+      entry_type: "use-case",
+      sdgs: [{ l: "SDG 6", c: "#26BDE2" }],
+      entities: ["QClavis.io", "Reply", "UNHabitat", "Pasqal"],
+      countries: ["Belgium", "France", "Mexico"],
+    },
+    {
+      id: "e2", num: 2,
+      title: "Sustainable Food Production",
+      entry_type: "use-case",
+      sdgs: [{ l: "SDG 2", c: "#DDA63A" }],
+      entities: ["EPFL", "Globale Alliance for Improved Nutrition (GAIN)", "National Institute for Theoretical and Computational Science (NITheCS)"],
+      countries: ["Switzerland", "South Africa", "United Kingdom"],
+    },
+    {
+      id: "e3", num: 3,
+      title: "Carbon Reduction",
+      entry_type: "use-case",
+      sdgs: [{ l: "SDG 13", c: "#3F7E44" }],
+      entities: ["ETH Zurich", "École Polytechnique Fédérale de Lausanne (EPFL)", "United Nations Framework Convention on Climate Change (UNFCCC)"],
+      countries: ["Switzerland"],
+    },
+    {
+      id: "e4", num: 4,
+      title: "Accelerating Novel Antimicrobial Discovery",
+      entry_type: "use-case",
+      sdgs: [{ l: "SDG 9", c: "#F36D25" }],
+      entities: ["GARDP", "qbraid", "McMaster University", "Università degli Studi di Cagliari"],
+      countries: ["United Kingdom", "Canada", "Italy", "United States"],
+    },
+    {
+      id: "e5", num: 5,
+      title: "Eliminating 'Forever chemicals' from Water Sources",
+      entry_type: "use-case",
+      sdgs: [{ l: "SDG 6", c: "#4C9F38" }],
+      entities: ["SandboxAQ", "QSC Labs", "UN Habitat"],
+      countries: ["Canada", "United States", "Uruguay"],
+    },
+    {
+      id: "e6", num: 6,
+      title: "Quantum Diplomacy Game",
+      entry_type: "educational",
+      sdgs: [],
+      entities: ["TBC"],
+      countries: ["Canada", "United States", "Costa Rica", "Germany", "Poland", "Malaysia", "Philippines"],
+    },
+  ];
+
+  const COUNTRY_META = {
+    "United States":  { iso: "840" },
+    Germany:          { iso: "276" },
+    "South Africa":   { iso: "710" },
+    Belgium:          { iso: "056" },
+    France:           { iso: "250" },
+    Mexico:           { iso: "484" },
+    Switzerland:      { iso: "756" },
+    "United Kingdom": { iso: "826" },
+    Canada:           { iso: "124" },
+    Uruguay:          { iso: "858" },
+    Italy:            { iso: "380" },
+    "Costa Rica":     { iso: "188" },
+    Poland:           { iso: "616" },
+    Malaysia:         { iso: "458" },
+    Philippines:      { iso: "608" },
+  };
+
+  const ISO_TO_NAME = Object.fromEntries(
+    Object.entries(COUNTRY_META).map(([n, m]) => [m.iso, n])
+  );
+  const typeById = Object.fromEntries(ENTRY_TYPES.map(t => [t.id, t]));
+
+  function entriesForCountry(name) {
+    return ENTRIES.filter(e => e.countries.includes(name));
+  }
+
+  function countryFill(name) {
+    const ents = entriesForCountry(name);
+    if (!ents.length) return null;
+    const types = [...new Set(ents.map(e => e.entry_type))];
+    if (types.length > 1) return "#7aafc2"; // mixed types → neutral teal
+    return typeById[types[0]].mapFill;
+  }
+
+  // ── Entry panel ──────────────────────────────
+  function buildPanel() {
+    const list = document.getElementById("entries-list");
+    ENTRIES.forEach(entry => {
+      const type = typeById[entry.entry_type];
+      const card = document.createElement("div");
+      card.className = "ecard";
+      card.style.borderLeftColor = type.color;
+      card.innerHTML = `
+        <div class="ecard-top">
+          <div class="enum" style="background:${type.color}">${entry.num}</div>
+          <div class="einfo">
+            <div class="etitle">${entry.title}</div>
+            <div class="emeta">
+              <span class="type-chip" style="background:${type.color}">${type.label}</span>
+              ${entry.sdgs.map(s => `<span class="sdg-chip" style="background:${s.c}">${s.l}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="eentities">${entry.entities.join(", ")}</div>
+        <div class="ecountries">${entry.countries.map(c => `<span class="ctag">${c}</span>`).join("")}</div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  // ── Legends ──────────────────────────────────
+  function buildLegends() {
+    const typeLeg = document.getElementById("type-legend");
+    ENTRY_TYPES.forEach(t => {
+      typeLeg.insertAdjacentHTML("beforeend",
+        `<div class="leg-item"><span class="leg-dot" style="background:${t.color}"></span>${t.label}</div>`
+      );
+    });
+
+    const sdgLeg = document.getElementById("sdg-legend");
+    const seen = new Set();
+    ENTRIES.forEach(e => e.sdgs.forEach(s => {
+      if (seen.has(s.l)) return;
+      seen.add(s.l);
+      sdgLeg.insertAdjacentHTML("beforeend",
+        `<div class="leg-item"><span class="sdg-chip" style="background:${s.c}">${s.l}</span></div>`
+      );
+    }));
+  }
+
+  // ── Map ──────────────────────────────────────
+  async function init() {
+    buildPanel();
+    buildLegends();
+
+    const topo = await import("https://cdn.jsdelivr.net/npm/topojson-client@3/+esm");
+    const world = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
+      .then(r => r.json());
+
+    const features = topo.feature(world, world.objects.countries).features;
+    const land = topo.merge(world, world.objects.countries.geometries);
+
+    const proj = d3.geoNaturalEarth1().scale(153).translate([480, 250]);
+    const path = d3.geoPath().projection(proj);
+
+    // All land as one merged shape (clean coastlines, no internal borders)
+    d3.select("#land-layer")
+      .append("path")
+      .datum(land)
+      .attr("d", path)
+      .attr("class", "land-all");
+
+    // Active country fills on top
+    features.forEach(f => {
+      const name = ISO_TO_NAME[String(f.id)];
+      if (!name) return;
+      const fill = countryFill(name);
+      if (!fill) return;
+      d3.select("#active-layer")
+        .append("path")
+        .attr("d", path(f))
+        .attr("class", "land-active")
+        .attr("fill", fill);
+    });
+
+    // Numbered badges at each country centroid
+    const badgeLayer = d3.select("#badge-layer");
+    const BADGE_R = 8;
+    const STEP = 19;
+
+    Object.entries(COUNTRY_META).forEach(([name, meta]) => {
+      const ents = entriesForCountry(name);
+      if (!ents.length) return;
+
+      const feat = features.find(f => String(f.id) === meta.iso);
+      if (!feat) return;
+      const [cx, cy] = path.centroid(feat);
+      if (isNaN(cx) || isNaN(cy)) return;
+
+      const n = ents.length;
+      const startX = cx - ((n - 1) * STEP) / 2;
+      const g = badgeLayer.append("g");
+
+      ents.forEach((entry, i) => {
+        const t = typeById[entry.entry_type];
+        const bx = startX + i * STEP;
+        // White halo for legibility over any map fill
+        g.append("circle")
+          .attr("cx", bx).attr("cy", cy)
+          .attr("r", BADGE_R + 1.5)
+          .attr("fill", "#fff");
+        // Colored badge
+        g.append("circle")
+          .attr("cx", bx).attr("cy", cy)
+          .attr("r", BADGE_R)
+          .attr("fill", t.color);
+        // Entry number
+        g.append("text")
+          .attr("x", bx).attr("y", cy)
+          .attr("text-anchor", "middle").attr("dy", "0.36em")
+          .attr("fill", "#fff")
+          .attr("font-size", "8").attr("font-weight", "700")
+          .attr("font-family", "Inter, sans-serif")
+          .text(entry.num);
+      });
+
+      // Country name label below the badge cluster
+      g.append("text")
+        .attr("x", cx).attr("y", cy + BADGE_R + 9)
+        .attr("text-anchor", "middle")
+        .attr("fill", "#2b4860")
+        .attr("font-size", "7").attr("font-weight", "500")
+        .attr("font-family", "Inter, sans-serif")
+        .text(name);
+    });
+  }
+
+  init();
+</script>
+
+</body>
+</html>
