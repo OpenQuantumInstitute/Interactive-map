@@ -59,6 +59,44 @@
     background: #8E5DB7;
   }
 
+  #all-view-toggle {
+    display: none;
+    align-items: center;
+    gap: 3px;
+    margin-left: 2px;
+    padding: 2px;
+    border: 1px solid #d7e2ea;
+    border-radius: 16px;
+    background: #f7fafc;
+  }
+
+  #all-view-toggle.visible {
+    display: flex;
+  }
+
+  .view-mode-btn {
+    border: none;
+    border-radius: 13px;
+    padding: 4px 10px;
+    background: transparent;
+    color: #668096;
+    font-family: "Roboto", sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .view-mode-btn:hover {
+    color: #6f3f98;
+    background: #eee5f5;
+  }
+
+  .view-mode-btn.active {
+    color: #ffffff;
+    background: #8E5DB7;
+  }
+
   #map-wrap {
     position: relative;
     width: 100%;
@@ -1326,6 +1364,25 @@ const ENTRIES = [
     date: "2026",
     countries: ["Costa Rica"],
   },
+  {
+  id: "qdg-us-idb",
+  title: "Quantum Diplomacy Game at IDB",
+  entry_type: "activities",
+  activity_type: "Quantum Diplomacy Game",
+  host: "Inter-American Development Bank (IDB)",
+  date: "25 June 2026",
+  countries: ["United States"],
+},
+
+{
+  id: "qdg-netherlands-nato-summer-school",
+  title: "NATO Summer School Quantum Diplomacy Game",
+  entry_type: "activities",
+  activity_type: "Quantum Diplomacy Game",
+  host: "NATO Summer School",
+  date: "TBC",
+  countries: ["Netherlands"],
+},
 
   {
     id: "hackathon-1",
@@ -1575,62 +1632,62 @@ const ENTRIES = [
 ];
 
 const COUNTRY_META = {
-  "Algeria": { iso: "012" },
-  "Australia": { iso: "036" },
-  "Austria": { iso: "040" },
-  "Bahrain": { iso: "048" },
-  "Belgium": { iso: "056" },
-  "Brazil": { iso: "076" },
-  "Canada": { iso: "124" },
-  "Chile": { iso: "152" },
-  "Colombia": { iso: "170" },
-  "Costa Rica": { iso: "188" },
-  "Denmark": { iso: "208" },
-  "Egypt": { iso: "818" },
-  "Estonia": { iso: "233" },
-  "Finland": { iso: "246" },
-  "France": { iso: "250" },
-  "Germany": { iso: "276" },
-  "Ghana": { iso: "288" },
-  "India": { iso: "356" },
-  "Italy": { iso: "380" },
-  "Japan": { iso: "392" },
-  "Jordan": { iso: "400" },
-  "Kenya": { iso: "404" },
-  "Latvia": { iso: "428" },
-  "Lebanon": { iso: "422" },
-  "Malaysia": { iso: "458" },
-  "Mexico": { iso: "484" },
-  "Morocco": { iso: "504" },
-  "Netherlands": { iso: "528" },
-  "Norway": { iso: "578" },
-  "Pakistan": { iso: "586" },
-  "Palestine": { iso: "275" },
-  "Poland": { iso: "616" },
-  "Portugal": { iso: "620" },
-  "Romania": { iso: "642" },
-  "Rwanda": { iso: "646" },
-  "Slovakia": { iso: "703" },
-  "South Africa": { iso: "710" },
-  "Spain": { iso: "724" },
-  "Switzerland": { iso: "756" },
-  "Taiwan": { iso: "158" },
-  "Thailand": { iso: "764" },
-  "Tunisia": { iso: "788" },
-  "Turkey": { iso: "792" },
-  "United Arab Emirates": { iso: "784" },
-  "United Kingdom": { iso: "826" },
-  "United States": { iso: "840" },
-  "Uruguay": { iso: "858" },
-  "Vietnam": { iso: "704" },
-  "Zimbabwe": { iso: "716" },
-  "Greece": { iso: "300" },
-  "Israel": { iso: "376" },
-  "Philippines": { iso: "608" },
-  "Senegal": { iso: "686" },
-  "Singapore": { iso: "702" },
-  "Uganda": { iso: "800" },
-  "Armenia": { iso: "051" },
+  "Algeria": { iso: "012", capital: [3.0588, 36.7538], capitalName: "Algiers" },
+  "Australia": { iso: "036", capital: [149.13, -35.2809], capitalName: "Canberra" },
+  "Austria": { iso: "040", capital: [16.3738, 48.2082], capitalName: "Vienna" },
+  "Bahrain": { iso: "048", capital: [50.586, 26.2235], capitalName: "Manama" },
+  "Belgium": { iso: "056", capital: [4.3517, 50.8503], capitalName: "Brussels" },
+  "Brazil": { iso: "076", capital: [-47.8825, -15.7942], capitalName: "Brasília" },
+  "Canada": { iso: "124", capital: [-75.6972, 45.4215], capitalName: "Ottawa" },
+  "Chile": { iso: "152", capital: [-70.6693, -33.4489], capitalName: "Santiago" },
+  "Colombia": { iso: "170", capital: [-74.0721, 4.711], capitalName: "Bogotá" },
+  "Costa Rica": { iso: "188", capital: [-84.0907, 9.9281], capitalName: "San José" },
+  "Denmark": { iso: "208", capital: [12.5683, 55.6761], capitalName: "Copenhagen" },
+  "Egypt": { iso: "818", capital: [31.2357, 30.0444], capitalName: "Cairo" },
+  "Estonia": { iso: "233", capital: [24.7536, 59.437], capitalName: "Tallinn" },
+  "Finland": { iso: "246", capital: [24.9384, 60.1699], capitalName: "Helsinki" },
+  "France": { iso: "250", capital: [2.3522, 48.8566], capitalName: "Paris" },
+  "Germany": { iso: "276", capital: [13.405, 52.52], capitalName: "Berlin" },
+  "Ghana": { iso: "288", capital: [-0.187, 5.6037], capitalName: "Accra" },
+  "India": { iso: "356", capital: [77.209, 28.6139], capitalName: "New Delhi" },
+  "Italy": { iso: "380", capital: [12.4964, 41.9028], capitalName: "Rome" },
+  "Japan": { iso: "392", capital: [139.6917, 35.6895], capitalName: "Tokyo" },
+  "Jordan": { iso: "400", capital: [35.9106, 31.9539], capitalName: "Amman" },
+  "Kenya": { iso: "404", capital: [36.8219, -1.2921], capitalName: "Nairobi" },
+  "Latvia": { iso: "428", capital: [24.1052, 56.9496], capitalName: "Riga" },
+  "Lebanon": { iso: "422", capital: [35.5018, 33.8938], capitalName: "Beirut" },
+  "Malaysia": { iso: "458", capital: [101.6869, 3.139], capitalName: "Kuala Lumpur" },
+  "Mexico": { iso: "484", capital: [-99.1332, 19.4326], capitalName: "Mexico City" },
+  "Morocco": { iso: "504", capital: [-6.8498, 34.0209], capitalName: "Rabat" },
+  "Netherlands": { iso: "528", capital: [4.9041, 52.3676], capitalName: "Amsterdam" },
+  "Norway": { iso: "578", capital: [10.7522, 59.9139], capitalName: "Oslo" },
+  "Pakistan": { iso: "586", capital: [73.0479, 33.6844], capitalName: "Islamabad" },
+  "Palestine": { iso: "275", capital: [35.2034, 31.9038], capitalName: "Ramallah" },
+  "Poland": { iso: "616", capital: [21.0122, 52.2297], capitalName: "Warsaw" },
+  "Portugal": { iso: "620", capital: [-9.1393, 38.7223], capitalName: "Lisbon" },
+  "Romania": { iso: "642", capital: [26.1025, 44.4268], capitalName: "Bucharest" },
+  "Rwanda": { iso: "646", capital: [30.0619, -1.9441], capitalName: "Kigali" },
+  "Slovakia": { iso: "703", capital: [17.1077, 48.1486], capitalName: "Bratislava" },
+  "South Africa": { iso: "710", capital: [28.2293, -25.7479], capitalName: "Pretoria" },
+  "Spain": { iso: "724", capital: [-3.7038, 40.4168], capitalName: "Madrid" },
+  "Switzerland": { iso: "756", capital: [7.4474, 46.948], capitalName: "Bern" },
+  "Taiwan": { iso: "158", capital: [121.5654, 25.033], capitalName: "Taipei" },
+  "Thailand": { iso: "764", capital: [100.5018, 13.7563], capitalName: "Bangkok" },
+  "Tunisia": { iso: "788", capital: [10.1815, 36.8065], capitalName: "Tunis" },
+  "Turkey": { iso: "792", capital: [32.8597, 39.9334], capitalName: "Ankara" },
+  "United Arab Emirates": { iso: "784", capital: [54.3773, 24.4539], capitalName: "Abu Dhabi" },
+  "United Kingdom": { iso: "826", capital: [-0.1276, 51.5072], capitalName: "London" },
+  "United States": { iso: "840", capital: [-77.0369, 38.9072], capitalName: "Washington, D.C." },
+  "Uruguay": { iso: "858", capital: [-56.1645, -34.9011], capitalName: "Montevideo" },
+  "Vietnam": { iso: "704", capital: [105.8342, 21.0278], capitalName: "Hanoi" },
+  "Zimbabwe": { iso: "716", capital: [31.0522, -17.8292], capitalName: "Harare" },
+  "Greece": { iso: "300", capital: [23.7275, 37.9838], capitalName: "Athens" },
+  "Israel": { iso: "376", capital: [35.2137, 31.7683], capitalName: "Jerusalem" },
+  "Philippines": { iso: "608", capital: [120.9842, 14.5995], capitalName: "Manila" },
+  "Senegal": { iso: "686", capital: [-17.4677, 14.7167], capitalName: "Dakar" },
+  "Singapore": { iso: "702", capital: [103.8198, 1.3521], capitalName: "Singapore" },
+  "Uganda": { iso: "800", capital: [32.5825, 0.3476], capitalName: "Kampala" },
+  "Armenia": { iso: "051", capital: [44.5152, 40.1872], capitalName: "Yerevan" },
 };
 
   const ISO_TO_NAME = Object.fromEntries(
@@ -1646,6 +1703,7 @@ const COUNTRY_META = {
   const legendItems = document.getElementById("legend-items");
 
   let activeType = "all";
+  let allViewMode = "summary";
   let allFeatures = [];
   let pinGroups = {};
 
@@ -1741,8 +1799,8 @@ function showTip(e, name) {
 
   if (!entries.length) return;
 
-  // All: only confirm that OQI has a presence in the country.
-  if (activeType === "all") {
+  // All / Summary: only confirm that OQI has a presence.
+  if (activeType === "all" && allViewMode === "summary") {
     tip.innerHTML = `
       <h3>${name}</h3>
       <div class="tip-entry">
@@ -1751,6 +1809,82 @@ function showTip(e, name) {
         </div>
       </div>
     `;
+
+    tip.style.display = "block";
+    moveTip(e);
+    return;
+  }
+
+  // All / Detailed: show every visible subtype once.
+  if (activeType === "all" && allViewMode === "detailed") {
+    const grouped = new Map();
+
+    entries.forEach((entry) => {
+      const subtype = entrySubtype(entry);
+      const key = `${entry.entry_type}:${subtype}`;
+
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          subtype,
+          color: entryColor(entry),
+          count: 0,
+          value: 0,
+          entryType: entry.entry_type,
+        });
+      }
+
+      const item = grouped.get(key);
+      item.count += 1;
+
+      if (entry.entry_type === "members") {
+        item.value += Number(entry.member_count || 0);
+      } else if (entry.entry_type === "reach") {
+        item.value += Number(entry.reach_count || 0);
+      }
+    });
+
+    tip.innerHTML =
+      `<h3>${name}</h3>` +
+      [...grouped.values()]
+        .map((item) => {
+          let label = item.subtype;
+          let prefix = "";
+
+          if (item.entryType === "members") {
+            prefix = `${item.value} `;
+            if (item.subtype === "Member" && item.value !== 1) label = "Members";
+            if (item.subtype === "AC member" && item.value !== 1) label = "AC members";
+          } else if (item.entryType === "reach") {
+            prefix = `${item.value} `;
+          } else if (item.count > 1) {
+            prefix = `${item.count} `;
+            if (item.subtype === "Hackathon") {
+              label = "Hackathons";
+            } else if (!item.subtype.endsWith("s")) {
+              label = `${item.subtype}s`;
+            }
+          }
+
+          return `
+            <div class="tip-entry">
+              <div class="tip-entry-header">
+                <span
+                  style="
+                    width:8px;
+                    height:8px;
+                    min-width:8px;
+                    border-radius:50%;
+                    background:${item.color};
+                    box-shadow:0 0 0 1px #ffffff;
+                  "
+                  aria-hidden="true"
+                ></span>
+                <span class="tip-entry-title">${prefix}${label}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
 
     tip.style.display = "block";
     moveTip(e);
@@ -1896,6 +2030,45 @@ function showTip(e, name) {
     };
   }
 
+  // Smaller ring used by All / Detailed mode.
+  function detailedClusterOffset(index, total) {
+    if (total <= 1) return { x: 0, y: 0 };
+
+    if (total === 2) {
+      return [
+        { x: -2.6, y: 0 },
+        { x: 2.6, y: 0 },
+      ][index];
+    }
+
+    if (total === 3) {
+      return [
+        { x: 0, y: -2.8 },
+        { x: -2.5, y: 1.8 },
+        { x: 2.5, y: 1.8 },
+      ][index];
+    }
+
+    const radius = total <= 5 ? 4.6 : total <= 7 ? 5.8 : 6.8;
+    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+
+    return {
+      x: Math.cos(angle) * radius,
+      y: Math.sin(angle) * radius,
+    };
+  }
+
+  function updateAllViewToggle() {
+    const toggle = document.getElementById("all-view-toggle");
+    if (!toggle) return;
+
+    toggle.classList.toggle("visible", activeType === "all");
+
+    toggle.querySelectorAll(".view-mode-btn").forEach((button) => {
+      button.classList.toggle("active", button.dataset.mode === allViewMode);
+    });
+  }
+
   function updatePins() {
     Object.entries(pinGroups).forEach(([name, els]) => {
       const entries = entriesByCountry(name);
@@ -1908,8 +2081,8 @@ function showTip(e, name) {
       els.g.style("display", "block");
       els.g.selectAll("*").remove();
 
-      // All: show one OQI-purple presence circle per country.
-      if (activeType === "all") {
+      // All / Summary: one purple presence circle per country.
+      if (activeType === "all" && allViewMode === "summary") {
         els.g.append("circle")
           .attr("cx", els.cx)
           .attr("cy", els.cy)
@@ -1931,15 +2104,19 @@ function showTip(e, name) {
         return;
       }
 
-      // Specific filters: one compact circle per visible subtype.
+      // Build one marker per unique subtype.
       const pins = [];
       const seen = new Set();
 
       entries.forEach((entry) => {
         const subtype = entrySubtype(entry);
+        const uniqueKey =
+          activeType === "all"
+            ? `${entry.entry_type}:${subtype}`
+            : subtype;
 
-        if (!seen.has(subtype)) {
-          seen.add(subtype);
+        if (!seen.has(uniqueKey)) {
+          seen.add(uniqueKey);
           pins.push({
             entry,
             subtype,
@@ -1948,26 +2125,42 @@ function showTip(e, name) {
         }
       });
 
-      // One shared hit area covers the full cluster.
+      // All / Detailed: use smaller circles in a compact ring.
+      const isDetailedAll =
+        activeType === "all" && allViewMode === "detailed";
+
       els.g.append("circle")
         .attr("cx", els.cx)
         .attr("cy", els.cy)
-        .attr("r", pins.length <= 3 ? 13 : 15)
+        .attr(
+          "r",
+          isDetailedAll
+            ? pins.length <= 3
+              ? 11
+              : pins.length <= 7
+                ? 14
+                : 16
+            : pins.length <= 3
+              ? 13
+              : 15,
+        )
         .attr("class", "pin-hit-area")
         .on("mouseenter", (e) => showTip(e, name))
         .on("mousemove", moveTip)
         .on("mouseleave", hideTip);
 
       pins.forEach((pin, index) => {
-        const offset = clusterOffset(index, pins.length);
+        const offset = isDetailedAll
+          ? detailedClusterOffset(index, pins.length)
+          : clusterOffset(index, pins.length);
 
         els.g.append("circle")
           .attr("cx", els.cx + offset.x)
           .attr("cy", els.cy + offset.y)
-          .attr("r", 4)
+          .attr("r", isDetailedAll ? 2.7 : 4)
           .attr("fill", pin.color)
           .attr("stroke", "#ffffff")
-          .attr("stroke-width", 0.6)
+          .attr("stroke-width", isDetailedAll ? 0.5 : 0.6)
           .attr("pointer-events", "none");
       });
     });
@@ -1975,6 +2168,7 @@ function showTip(e, name) {
 
   function buildFilterBar() {
     const bar = document.getElementById("filter-bar");
+
     ENTRY_TYPES.forEach((t) => {
       const btn = document.createElement("button");
       btn.className = "filter-btn";
@@ -1984,15 +2178,39 @@ function showTip(e, name) {
       bar.appendChild(btn);
     });
 
+    const viewToggle = document.createElement("div");
+    viewToggle.id = "all-view-toggle";
+    viewToggle.setAttribute("aria-label", "All view display mode");
+    viewToggle.innerHTML = `
+      <button
+        type="button"
+        class="view-mode-btn active"
+        data-mode="summary"
+      >
+        Summary
+      </button>
+      <button
+        type="button"
+        class="view-mode-btn"
+        data-mode="detailed"
+      >
+        Detailed
+      </button>
+    `;
+    bar.appendChild(viewToggle);
+
     bar.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeType = btn.dataset.type;
+
         bar.querySelectorAll(".filter-btn").forEach((b) => {
           b.classList.remove("active");
           b.style.background = "";
           b.style.color = "";
         });
+
         btn.classList.add("active");
+
         if (activeType === "all") {
           btn.style.background = "#8E5DB7";
           btn.style.color = "#fff";
@@ -2001,15 +2219,28 @@ function showTip(e, name) {
           btn.style.background = et.color;
           btn.style.color = "#fff";
         }
+
         hideTip();
+        updateAllViewToggle();
         updateLegend();
         updatePins();
       });
     });
 
+    viewToggle.querySelectorAll(".view-mode-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        allViewMode = button.dataset.mode;
+        hideTip();
+        updateAllViewToggle();
+        updatePins();
+      });
+    });
+
     const allBtn = bar.querySelector(".filter-btn.all");
-    allBtn.style.background = "#185FA5";
+    allBtn.style.background = "#8E5DB7";
     allBtn.style.color = "#fff";
+
+    updateAllViewToggle();
   }
 
   async function init() {
@@ -2049,7 +2280,11 @@ function showTip(e, name) {
     Object.entries(COUNTRY_META).forEach(([name, meta]) => {
       const feat = allFeatures.find((f) => String(f.id) === meta.iso);
       if (!feat) return;
-      const [cx, cy] = pathGen.centroid(feat);
+      // Place the pin at the country's capital city.
+      // Fall back to the geometric centre if capital coordinates are missing.
+      const [cx, cy] = meta.capital
+        ? projection(meta.capital)
+        : pathGen.centroid(feat);
       if (isNaN(cx)) return;
 
 const g = pinG
